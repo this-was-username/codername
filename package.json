@@ -6,6 +6,10 @@
   "files": [
     "lib"
   ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/this-was-username/codername"
+  },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "build": "pnpm exec node document-converter/convert-api-reference.mjs && pnpm exec node document-converter/convert-callbacks.mjs && echo export\\ const\\ api=globalThis.api > lib/api.js && touch lib/callbacks.js && tsc",
