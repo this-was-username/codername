@@ -1,12 +1,16 @@
 {
   "name": "codername",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Best framework for bloxd coding.",
+  "main": "lib/index.js",
+  "files": [
+    "lib"
+  ],
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "build": "pnpm exec node document-converter/convert-api-reference.mjs && pnpm exec node document-converter/convert-callbacks.mjs && echo export\\ const\\ api=globalThis.api > lib/api.js && touch lib/callbacks.js && tsc",
-    "watch": "tsc --watch"
+    "watch": "tsc --watch",
+    "prepublishOnly": "pnpm run build"
   },
   "bin": {
     "codername": "./lib/cli/cli.js"
