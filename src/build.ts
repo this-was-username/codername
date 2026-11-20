@@ -35,8 +35,18 @@ const virtualFsPlugin = (vfs: VirtualFileSystem): Esbuild.Plugin => ({
 
             if (args.path.startsWith(".")) {
                 const base = new URL(args.path, "file://" + args.importer).pathname;
-                for (const c of ["", ".ts", ".js", "/index.ts", "/index.js"]) {
-                    if (vfs(base + c) !== undefined) return { path: base + c, namespace: "virtual" };
+                const extensionMapping = base.endsWith(".mjs")
+                    ? { runtime: ".mjs", source: ".mts" }
+                    : base.endsWith(".cjs")
+                        ? { runtime: ".cjs", source: ".cts" }
+                        : base.endsWith(".js")
+                            ? { runtime: ".js", source: ".ts" }
+                            : undefined;
+                const candidates = extensionMapping
+                    ? [base.slice(0, -extensionMapping.runtime.length) + extensionMapping.source, base]
+                    : ["", ".ts", ".js", "/index.ts", "/index.js"].map(candidate => base + candidate);
+                for (const candidate of candidates) {
+                    if (vfs(candidate) !== undefined) return { path: candidate, namespace: "virtual" };
                 }
                 return { errors: [{ text: `File not found: ${base}` }] };
             }
