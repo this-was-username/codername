@@ -3,7 +3,7 @@ export const randomInt = (min: number, max: number) => {
     return random;
 }
 
-export const choice = (arr: unknown[]) => {
+export const choice = <T>(arr: T[]): T => {
     const randomIndex = Math.floor(randomInt(0, arr.length));
     return arr[randomIndex];
 }
