@@ -70,6 +70,10 @@
     "./shapes": {
       "types": "./lib/shapes/index.d.ts",
       "import": "./lib/shapes/index.js"
+    },
+    "./modularizing": {
+      "types": "./lib/modularizing.d.ts",
+      "import": "./lib/modularizing.js"
     }
   },
   "typesVersions": {
