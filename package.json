@@ -67,5 +67,14 @@
       "types": "./lib/utils/command.d.ts",
       "import": "./lib/utils/command.js"
     }
+  },
+  "typesVersions": {
+    "*": {
+      "api": ["lib/api.d.ts"],
+      "callbacks": ["lib/callbacks.d.ts"],
+      "build": ["lib/build.d.ts"],
+      "logging": ["lib/logging.d.ts"],
+      "utils/*": ["lib/utils/*.d.ts"]
+    }
   }
 }
