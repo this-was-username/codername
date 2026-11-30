@@ -2,8 +2,10 @@ import { codeBlock } from "./codeHiddenCodes.js";
 import pkg from '../package.json' with { type: 'json' }
 import type * as Esbuild from "esbuild";
 
+type PromiseOr<T> = T | Promise<T>;
+
 type HiddenCode = { codeBlock: string; worldCode: string };
-type VirtualFileSystem = (path: string) => string | undefined;
+type VirtualFileSystem = (path: string) => PromiseOr<string | undefined>;
 
 const isNode = typeof process !== "undefined" && !!process.versions?.node;
 
@@ -30,7 +32,7 @@ function getEsbuild() {
 const virtualFsPlugin = (vfs: VirtualFileSystem, projectRoot: string): Esbuild.Plugin => ({
     name: "virtual-fs",
     setup(build) {
-        build.onResolve({ filter: /.*/ }, (args) => {
+        build.onResolve({ filter: /.*/ }, async (args) => {
             if (args.kind === "entry-point") return { path: args.path, namespace: "virtual" };
 
             if (args.path.startsWith(".")) {
@@ -46,7 +48,7 @@ const virtualFsPlugin = (vfs: VirtualFileSystem, projectRoot: string): Esbuild.P
                     ? [base.slice(0, -extensionMapping.runtime.length) + extensionMapping.source, base]
                     : ["", ".ts", ".js", "/index.ts", "/index.js"].map(candidate => base + candidate);
                 for (const candidate of candidates) {
-                    if (vfs(candidate) !== undefined) return { path: candidate, namespace: "virtual" };
+                    if (await vfs(candidate) !== undefined) return { path: candidate, namespace: "virtual" };
                 }
                 return { errors: [{ text: `File not found: ${base}` }] };
             }
@@ -71,7 +73,7 @@ const virtualFsPlugin = (vfs: VirtualFileSystem, projectRoot: string): Esbuild.P
                 ];
 
                 for (const candidate of candidates) {
-                    if (vfs(candidate) !== undefined) {
+                    if (await vfs(candidate) !== undefined) {
                         return {
                             path: candidate,
                             namespace: "virtual"
@@ -87,8 +89,8 @@ const virtualFsPlugin = (vfs: VirtualFileSystem, projectRoot: string): Esbuild.P
             }
         })
 
-        build.onLoad({ filter: /.*/, namespace: "virtual" }, (args) => {
-            const contents = vfs(args.path);
+        build.onLoad({ filter: /.*/, namespace: "virtual" }, async (args) => {
+            const contents = await vfs(args.path);
             if (contents === undefined) return { errors: [{ text: `File not found: ${args.path}` }] };
             return { contents, loader: args.path.endsWith(".ts") ? "ts" : "js" };
         });
