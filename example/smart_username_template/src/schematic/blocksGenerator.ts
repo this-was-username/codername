@@ -19,7 +19,7 @@ if (api.getLobbyDbValue("schematicGen") !== schematic_id) {
 const BLOCKS_PER_TICK = 16;
 export const tick = () => {
     for (let i = 0; i < BLOCKS_PER_TICK && tasks.length !== 0; i++) {
-        const task = tasks.pop()!;
+        const task = tasks.shift()!;
         api.setBlock(...task.pos, task.block)
     }
 }

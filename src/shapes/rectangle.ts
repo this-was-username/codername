@@ -12,8 +12,8 @@ export const generateRectangle = (
     const max = pos1.map((v, i) => Math.max(v, pos2[i]));
 
     for (let x = min[0]; x <= max[0]; x++) {
-        for (let y = min[0]; y <= max[0]; y++) {
-            for (let z = min[0]; z <= max[0]; z++) {
+        for (let y = min[1]; y <= max[1]; y++) {
+            for (let z = min[2]; z <= max[2]; z++) {
                 setBlock(x, y, z, choice(blockTypes));
             }
         }
