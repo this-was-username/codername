@@ -1,4 +1,4 @@
-import { SetBlockType, generateRectangle } from "codername/shapes";
+import { SetBlockType, generateRectangle, generateCircle } from "codername/shapes";
 
 export const schematic_id = "fdsaofafsdhsd";
 

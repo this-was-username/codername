@@ -27,7 +27,7 @@ function getEsbuild() {
     return esbuildPromise;
 }
 
-const virtualFsPlugin = (vfs: VirtualFileSystem): Esbuild.Plugin => ({
+const virtualFsPlugin = (vfs: VirtualFileSystem, projectRoot: string): Esbuild.Plugin => ({
     name: "virtual-fs",
     setup(build) {
         build.onResolve({ filter: /.*/ }, (args) => {
@@ -50,14 +50,47 @@ const virtualFsPlugin = (vfs: VirtualFileSystem): Esbuild.Plugin => ({
                 }
                 return { errors: [{ text: `File not found: ${base}` }] };
             }
-            return { path: args.path, external: true };
-        });
 
-        build.onLoad({ filter: /.*/, namespace: "virtual" }, (args) => {
-            const contents = vfs(args.path);
-            if (contents === undefined) return { errors: [{ text: `File not found: ${args.path}` }] };
-            return { contents, loader: args.path.endsWith(".ts") ? "ts" : "js" };
-        });
+            if (args.path.startsWith("codername/")) {
+                const subpath = args.path.slice("codername/".length);
+
+                const base =
+                    projectRoot.replace(/[\\/]+$/, "") +
+                    "/node_modules/codername/lib/" +
+                    subpath;
+
+                const candidates = [
+                    base,
+                    base + ".ts",
+                    base + ".js",
+                    base + ".mts",
+                    base + ".mjs",
+                    base + "/index.ts",
+                    base + "/index.js"
+                ];
+
+                for (const candidate of candidates) {
+                    if (vfs(candidate) !== undefined) {
+                        return {
+                            path: candidate,
+                            namespace: "virtual"
+                        };
+                    }
+                }
+
+                return {
+                    errors: [{
+                        text: `Codername module not found: ${args.path}`
+                    }]
+                };
+            }
+
+            build.onLoad({ filter: /.*/, namespace: "virtual" }, (args) => {
+                const contents = vfs(args.path);
+                if (contents === undefined) return { errors: [{ text: `File not found: ${args.path}` }] };
+                return { contents, loader: args.path.endsWith(".ts") ? "ts" : "js" };
+            });
+        })
     },
 });
 
@@ -92,7 +125,7 @@ export async function build(dir: string, hideCode: boolean, vfs?: VirtualFileSys
         platform: "neutral",
         banner: hideCode ? undefined : { js: banner },
         write: false,
-        plugins: vfs ? [virtualFsPlugin(vfs)] : undefined,
+        plugins: vfs ? [virtualFsPlugin(vfs, dir,)] : undefined,
     });
     const code = result.outputFiles[0].text;
     if (!hideCode) return code;
