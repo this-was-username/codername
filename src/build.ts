@@ -54,6 +54,7 @@ const virtualFsPlugin = (vfs: VirtualFileSystem, projectRoot: string): Esbuild.P
             if (args.path.startsWith("codername/")) {
                 const subpath = args.path.slice("codername/".length);
 
+                // TODO: reading exports in package.json
                 const base =
                     projectRoot.replace(/[\\/]+$/, "") +
                     "/node_modules/codername/lib/" +
@@ -84,13 +85,13 @@ const virtualFsPlugin = (vfs: VirtualFileSystem, projectRoot: string): Esbuild.P
                     }]
                 };
             }
-
-            build.onLoad({ filter: /.*/, namespace: "virtual" }, (args) => {
-                const contents = vfs(args.path);
-                if (contents === undefined) return { errors: [{ text: `File not found: ${args.path}` }] };
-                return { contents, loader: args.path.endsWith(".ts") ? "ts" : "js" };
-            });
         })
+
+        build.onLoad({ filter: /.*/, namespace: "virtual" }, (args) => {
+            const contents = vfs(args.path);
+            if (contents === undefined) return { errors: [{ text: `File not found: ${args.path}` }] };
+            return { contents, loader: args.path.endsWith(".ts") ? "ts" : "js" };
+        });
     },
 });
 
