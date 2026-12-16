@@ -1,5 +1,6 @@
 import { api } from "codername/api";
 import { schematic, schematic_id } from "./schematic";
+import { debug } from "codername/logging";
 
 type SetBlockTask = {
     pos: number[],
@@ -20,6 +21,12 @@ const BLOCKS_PER_TICK = 16;
 export const tick = () => {
     for (let i = 0; i < BLOCKS_PER_TICK && tasks.length !== 0; i++) {
         const task = tasks.shift()!;
-        api.setBlock(...task.pos, task.block)
+        try {
+            api.setBlock(...task.pos, task.block)
+        } catch {
+            // block doesn't exists
+            debug("Failed to place " + task.block + " at " + task.pos);
+            api.setBlock(...task.pos, "Glass")
+        }
     }
 }
