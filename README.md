@@ -19,9 +19,13 @@ Those are built-in in the framework.
 - Can take long time for small projects
 
 ## How to use
+Try in [Codername Editor](https://codername.pages.dev/)!
+
+or do you already have favourite editor?
 1. Install nodejs
 2. Copy example/hello_world from the repository to your local
-3. Here we go!
+3. `npm i && npm run build`
+4. Here we go!
 
 
 ## Credit
