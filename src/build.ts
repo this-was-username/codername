@@ -124,7 +124,8 @@ export async function build(dir: string, hideCode: boolean, vfs?: VirtualFileSys
 
     const result = await esbuild.build({
         entryPoints: [indexTs],
-        // minify: true,
+        minify: true,
+        format: 'iife',
         bundle: true,
         platform: "neutral",
         banner: hideCode ? undefined : { js: banner },
