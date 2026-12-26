@@ -1,6 +1,7 @@
 import { codeBlock } from "./codeHiddenCodes.js";
 import pkg from '../package.json' with { type: 'json' }
 import type * as Esbuild from "esbuild";
+import { asyncPolyfill } from "./async/plugin.js";
 
 type PromiseOr<T> = T | Promise<T>;
 
@@ -124,11 +125,16 @@ export async function build(dir: string, hideCode: boolean, vfs?: VirtualFileSys
     const result = await esbuild.build({
         entryPoints: [indexTs],
         minify: true,
+        format: 'iife',
         bundle: true,
         platform: "neutral",
         banner: hideCode ? undefined : { js: banner },
         write: false,
-        plugins: vfs ? [virtualFsPlugin(vfs, dir,)] : undefined,
+        plugins: [
+            ...(vfs ? [virtualFsPlugin(vfs, dir,)] : []),
+            asyncPolyfill(),
+        ],
+        target: "es2016",
     });
     const code = result.outputFiles[0].text;
     if (!hideCode) return code;
