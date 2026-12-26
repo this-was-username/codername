@@ -74,7 +74,10 @@
     "./modularizing": {
       "types": "./lib/modularizing.d.ts",
       "import": "./lib/modularizing.js"
-    }
+    },
+    "./async/time/*": [
+      "./lib/async/time/*.js"
+    ]
   },
   "typesVersions": {
     "*": {
@@ -92,6 +95,9 @@
       ],
       "utils/*": [
         "lib/utils/*.d.ts"
+      ],
+      "async/time/*": [
+        "lib/async/time/*.d.ts"
       ]
     }
   }
