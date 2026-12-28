@@ -1,6 +1,6 @@
 {
   "name": "codername",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "description": "Best framework for bloxd coding.",
   "packageManager": "pnpm@12.31.0",
   "main": "lib/index.js",
