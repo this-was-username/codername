@@ -27,13 +27,6 @@
   ],
   "author": "",
   "license": "MIT",
-  "devEngines": {
-    "packageManager": {
-      "name": "pnpm",
-      "version": "^12.21.0",
-      "onFail": "download"
-    }
-  },
   "type": "module",
   "dependencies": {
     "commander": "^15.0.0",
