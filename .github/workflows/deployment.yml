@@ -53,4 +53,4 @@ jobs:
 
       - name: Publish
         working-directory: ${{ env.DIR }}
-        run: pnpm publish --access public --tag "$NPM_TAG"
+        run: pnpm stage publish --access public --tag "$NPM_TAG"
