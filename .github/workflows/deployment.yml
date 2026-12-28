@@ -1,20 +1,24 @@
-name: Publish to npm
+
+name: Release
 
 on:
-  release:
-    types: [published]
+  push:
+    tags:
+      - 'create-v*'
+      - 'v*'
 
 permissions:
-  contents: read
+  contents: write
   id-token: write
 
 concurrency:
-  group: npm-publish-${{ github.event.release.tag_name }}
+  group: release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  publish:
+  release:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v6
 
@@ -22,7 +26,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: pnpm
+          registry-url: https://registry.npmjs.org
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -30,8 +34,9 @@ jobs:
           version: 12
 
       - name: Select package and check version
+        id: package
         env:
-          TAG: ${{ github.event.release.tag_name }}
+          TAG: ${{ github.ref_name }}
         run: |
           case "$TAG" in
             create-v*) dir=create; expected="${TAG#create-v}" ;;
@@ -40,6 +45,7 @@ jobs:
           esac
 
           version=$(node -p "require('./$dir/package.json').version")
+
           if [ "$expected" != "$version" ]; then
             echo "::error::tag $TAG does not match $dir/package.json ($version)"
             exit 1
@@ -48,15 +54,29 @@ jobs:
           tag=latest
           case "$version" in *-*) tag=next ;; esac
 
-          echo "DIR=$dir" >> "$GITHUB_ENV"
-          echo "NPM_TAG=$tag" >> "$GITHUB_ENV"
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "npm_tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Install dependencies
+        working-directory: ${{ steps.package.outputs.dir }}
+        run: pnpm install --frozen-lockfile
 
       - name: Build
-        working-directory: ${{ env.DIR }}
-        run: |
-          pnpm ci
-          pnpm run build
+        working-directory: ${{ steps.package.outputs.dir }}
+        run: pnpm run build
 
-      - name: Publish
-        working-directory: ${{ env.DIR }}
-        run: pnpm stage publish --access public --tag "$NPM_TAG"
+      - name: Publish to npm
+        working-directory: ${{ steps.package.outputs.dir }}
+        run: pnpm stage publish --access public --tag "${{ steps.package.outputs.npm_tag }}"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          DIR: ${{ steps.package.outputs.dir }}
+          VERSION: ${{ steps.package.outputs.version }}
+        run: |
+          gh release create "$TAG" \
+            --title "$TAG" \
+            --notes-file "$DIR/releases/$VERSION.md"
