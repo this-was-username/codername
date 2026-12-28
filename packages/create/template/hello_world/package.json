@@ -10,6 +10,9 @@
   "keywords": [
     "codername"
   ],
+  "dependencies": {
+    "codername": "^1.2.1"
+  },
   "author": "",
   "license": "ISC",
   "type": "module"
