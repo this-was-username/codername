@@ -49,6 +49,10 @@ jobs:
             exit 1
           fi
 
+          if [ ! -f "$dir/releases/$version.md" ]; then
+            echo "::error::Create $dir/releases/$version.md first!"
+          fi
+
           tag=latest
           case "$version" in *-*) tag=next ;; esac
 
