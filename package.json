@@ -4,7 +4,9 @@
   "description": "Best framework for bloxd coding.",
   "main": "lib/index.js",
   "files": [
-    "lib"
+    "lib",
+    "README.md",
+    "LICENSE"
   ],
   "repository": {
     "type": "git",
