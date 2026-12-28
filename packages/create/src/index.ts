@@ -2,8 +2,13 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as p from '@clack/prompts';
+import { styleText } from 'node:util';
 
-const name = await p.text({ message: 'Your codername project name:', defaultValue: 'my-app', placeholder: 'my-app' })
+const name = await p.text({
+    message: 'Your codername project name:',
+    defaultValue: 'codername-project',
+    placeholder: 'codername-project',
+})
 if (p.isCancel(name)) process.exit(0)
 
 const root: string = path.resolve(name.trim())
@@ -22,8 +27,11 @@ for (const file of filesToReplace) {
     fs.writeFileSync(filePath, body.replace("__NAME__", name))
 }
 
-p.outro(`Created project!
-Open in VSCode and press Cmd/ctrl + shift + B
-or run
-cd "${name}" && npm install && npm run dev
-to build`);
+p.note(
+    `Open in VSCode and press ${styleText('cyan', 'Cmd/ctrl + shift + B')} or run:
+  ${styleText('yellow', `cd "${name}" && npm install && npm run dev`)}
+to build`,
+    'Next steps'
+);
+
+p.outro(styleText(['bold', 'green'], 'Done!'));
