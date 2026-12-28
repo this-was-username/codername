@@ -30,6 +30,8 @@ function getEsbuild() {
     return esbuildPromise;
 }
 
+const hasSideEffects = (path: string) => false;
+
 const virtualFsPlugin = (vfs: VirtualFileSystem, projectRoot: string, entryPoint: string): Esbuild.Plugin => ({
     name: "virtual-fs",
     setup(build) {
@@ -53,7 +55,7 @@ const virtualFsPlugin = (vfs: VirtualFileSystem, projectRoot: string, entryPoint
                     ? [base.slice(0, -extensionMapping.runtime.length) + extensionMapping.source, base]
                     : ["", ".ts", ".js", "/index.ts", "/index.js"].map(candidate => base + candidate);
                 for (const candidate of candidates) {
-                    if (await vfs(candidate) !== undefined) return { path: candidate, namespace: "virtual" };
+                    if (await vfs(candidate) !== undefined) return { path: candidate, namespace: "virtual", sideEffects: hasSideEffects(candidate) };
                 }
                 return { errors: [{ text: `File not found: ${base}` }] };
             }
@@ -81,7 +83,8 @@ const virtualFsPlugin = (vfs: VirtualFileSystem, projectRoot: string, entryPoint
                     if (await vfs(candidate) !== undefined) {
                         return {
                             path: candidate,
-                            namespace: "virtual"
+                            namespace: "virtual",
+                            sideEffects: hasSideEffects(candidate)
                         };
                     }
                 }

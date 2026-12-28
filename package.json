@@ -26,6 +26,7 @@
     "codername",
     "bloxd.io"
   ],
+  "sideEffects": false,
   "author": "",
   "license": "MIT",
   "type": "module",
