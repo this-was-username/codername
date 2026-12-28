@@ -3,6 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as p from '@clack/prompts';
 import { styleText } from 'node:util';
+import { execSync } from 'node:child_process'
 
 const name = await p.text({
     message: 'Your codername project name:',
@@ -27,9 +28,22 @@ for (const file of filesToReplace) {
     fs.writeFileSync(filePath, body.replace("__NAME__", name))
 }
 
+let installed = true
+p.log.step('Installing dependencies...')
+try {
+    execSync('npm install', { cwd: root, stdio: 'inherit' })
+} catch {
+    installed = false
+    p.log.warn('npm install failed. Please run it manually.')
+}
+
+const command = installed
+    ? `cd "${name}" && npm run build && cat dist/worldCode.js`
+    : `cd "${name}" && npm install && npm run build && cat dist/worldCode.js`
+
 p.note(
     `Open in VSCode and press ${styleText('cyan', 'Cmd/ctrl + shift + B')} or run:
-  ${styleText('yellow', `cd "${name}" && npm install && npm run dev`)}
+  ${styleText('yellow', command)}
 to build`,
     'Next steps'
 );
