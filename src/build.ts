@@ -30,11 +30,15 @@ function getEsbuild() {
     return esbuildPromise;
 }
 
-const virtualFsPlugin = (vfs: VirtualFileSystem, projectRoot: string): Esbuild.Plugin => ({
+const virtualFsPlugin = (vfs: VirtualFileSystem, projectRoot: string, entryPoint: string): Esbuild.Plugin => ({
     name: "virtual-fs",
     setup(build) {
         build.onResolve({ filter: /.*/ }, async (args) => {
-            if (args.kind === "entry-point") return { path: args.path, namespace: "virtual" };
+            if (args.kind === "entry-point") {
+                return args.path === entryPoint
+                    ? { path: args.path, namespace: "virtual" }
+                    : undefined;
+            }
 
             if (args.path.startsWith(".")) {
                 const base = new URL(args.path, "file://" + args.importer).pathname;
@@ -131,7 +135,7 @@ export async function build(dir: string, hideCode: boolean, vfs?: VirtualFileSys
         banner: hideCode ? undefined : { js: banner },
         write: false,
         plugins: [
-            ...(vfs ? [virtualFsPlugin(vfs, dir,)] : []),
+            ...(vfs ? [virtualFsPlugin(vfs, dir, indexTs)] : []),
             asyncPolyfill(),
         ],
         target: "es2016",
