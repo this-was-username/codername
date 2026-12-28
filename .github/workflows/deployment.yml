@@ -18,11 +18,10 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - uses: actions/setup-node@v6
+      - uses: pnpm/setup@v3
         with:
-          node-version: 24
-          registry-url: https://registry.npmjs.org
-          package-manager-cache: false
+          runtime: node@24
+          cache: true
 
       - name: Select package and check version
         env:
@@ -49,9 +48,9 @@ jobs:
       - name: Build
         working-directory: ${{ env.DIR }}
         run: |
-          npm ci
-          npm run build
+          pnpm ci
+          pnpm run build
 
       - name: Publish
         working-directory: ${{ env.DIR }}
-        run: npm publish --access public --tag "$NPM_TAG"
+        run: pnpm publish --access public --tag "$NPM_TAG"
