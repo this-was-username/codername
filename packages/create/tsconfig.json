@@ -34,7 +34,8 @@
         "skipLibCheck": true,
         "types": [
             "node"
-        ]
+        ],
+        "composite": true,
     },
     "include": [
         "src/**/*.ts"
@@ -42,5 +43,5 @@
     "exclude": [
         "node_modules",
         "lib",
-    ]
+    ],
 }
