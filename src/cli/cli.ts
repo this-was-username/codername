@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import { Command } from "commander";
 import { build } from "../build.js";
 import fs from "node:fs/promises";
