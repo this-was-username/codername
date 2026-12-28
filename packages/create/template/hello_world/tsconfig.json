@@ -20,7 +20,8 @@
     },
     "skipLibCheck": true,
     "include": [
-        "src/**/*.ts"
+        "src/**/*.ts",
+        "codername/callbacks",
     ],
     "exclude": [
         "node_modules"

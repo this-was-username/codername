@@ -4,3 +4,5 @@ node_modules
 lib
 tsconfig.tsbuildinfo
 testing
+**/template/**/pnpm-*.yaml
+**/template/**/package-lock.json
