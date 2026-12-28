@@ -37,7 +37,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           case "$TAG" in
-            create-v*) dir=create; expected="${TAG#create-v}" ;;
+            create-v*) dir=packages/create; expected="${TAG#create-v}" ;;
             v*)        dir=.;      expected="${TAG#v}" ;;
             *) echo "::error::unknown tag format: $TAG"; exit 1 ;;
           esac
