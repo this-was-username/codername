@@ -17,11 +17,13 @@ program
         const cwd = process.cwd();
         const isHideCode = !!options.hideCode;
 
+        fs.mkdir("dist", { recursive: true });
         if (isHideCode) {
             const result = await build(cwd, true);
             await fs.writeFile('dist/worldCode.js', result.worldCode);
             await fs.writeFile('dist/codeBlock.js', result.codeBlock);
         } else {
+            await fs.rm('dist/codeBlock.js', { force: true });
             const result = await build(cwd, false);
             await fs.writeFile('dist/worldCode.js', result);
         }
