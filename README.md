@@ -23,10 +23,10 @@ Try in [Codername Editor](https://codername.pages.dev/)!
 
 or do you already have favourite editor?
 1. Install nodejs
-2. Copy example/hello_world from the repository to your local
-3. `npm i && npm run build`
-4. Here we go!
-
+2. Run:
+```shell
+npm create codername@latest
+```
 
 ## Credit
 Made by [this_was_username](https://youtube.com/@this_was_username) and contributers.
