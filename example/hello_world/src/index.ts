@@ -4,11 +4,9 @@ import { api } from "codername/api";
 import { debug } from "codername/logging";
 import "codername/callbacks";
 import { install } from "codername/modularizing";
-import * as timerCallback from "codername/async/time/callbacks";
 import { sleep } from "codername/async/time/sleep";
 
 logHello();
-install(timerCallback);
 api.setClientOption(api.getPlayerIds()[0], "middleTextUpper", "middleTextUpper")
 
 globalThis.onPlayerJoin = async (id) => {
@@ -17,4 +15,4 @@ globalThis.onPlayerJoin = async (id) => {
     debug("hello to debug log")
 }
 
-globalThis.onPlayerChat = (...args) => chat.onPlayerChat(...args);
+install(chat);
