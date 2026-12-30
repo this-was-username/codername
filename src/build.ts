@@ -2,6 +2,7 @@ import { codeBlock } from "./codeHiddenCodes.js";
 import pkg from '../package.json' with { type: 'json' }
 import type * as Esbuild from "esbuild";
 import { asyncPolyfill } from "./async/plugin.js";
+import { tracePlugin } from "./errors/plugin.js";
 
 type PromiseOr<T> = T | Promise<T>;
 
@@ -31,6 +32,7 @@ function getEsbuild() {
 }
 
 const hasSideEffects = (path: string) => false;
+const traceRuntimePath = "__codername_trace_runtime__.js";
 
 const virtualFsPlugin = (vfs: VirtualFileSystem, projectRoot: string, entryPoint: string): Esbuild.Plugin => ({
     name: "virtual-fs",
@@ -113,9 +115,10 @@ export async function build(dir: string, hideCode: boolean, vfs?: VirtualFileSys
     const esbuild = await getEsbuild();
     const indexTs = dir.replace(/[\\/]+$/, "") + "/src/index.ts";
 
+    let fs: typeof import("node:fs/promises");
     if (!vfs) {
         if (!isNode) throw new Error("virtualFileSystem is required on browser environment");
-        const fs = await import("node:fs/promises");
+        fs = await import("node:fs/promises");
         try {
             await fs.access(indexTs);
         } catch {
@@ -139,6 +142,12 @@ export async function build(dir: string, hideCode: boolean, vfs?: VirtualFileSys
         write: false,
         plugins: [
             ...(vfs ? [virtualFsPlugin(vfs, dir, indexTs)] : []),
+            tracePlugin(
+                (path) => vfs ? vfs(path) : fs.readFile(path, "utf8"),
+                traceRuntimePath,
+                vfs ? "virtual" : "file",
+                dir,
+            ),
             asyncPolyfill(),
         ],
         target: "es2016",

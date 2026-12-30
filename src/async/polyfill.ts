@@ -17,7 +17,7 @@ export function installPromise(): void {
             try {
                 jobs.shift()!();
             } catch (e) {
-                root.console?.log("uncaught:", e);
+                throw e;
             }
         }
         running = false;
@@ -27,6 +27,7 @@ export function installPromise(): void {
         private state: 0 | 1 | 2 = 0;
         private value: any;
         private queue: Job[] = [];
+        private handled = false;
 
         constructor(executor: (resolve: (v?: any) => void, reject: (e?: any) => void) => void) {
             let done = false;
@@ -50,6 +51,14 @@ export function installPromise(): void {
         private settle(state: 1 | 2, value: any): void {
             this.state = state;
             this.value = value;
+            if (state === 2) {
+                const report = () => {
+                    if (!this.handled) throw this.value;
+                };
+                if (typeof root.setTimeout === "function") root.setTimeout(report, 0);
+                else if (typeof root.queueMicrotask === "function") root.queueMicrotask(report);
+                else report();
+            }
             const queued = this.queue;
             this.queue = [];
             enqueue(...queued);
@@ -80,6 +89,7 @@ export function installPromise(): void {
         }
 
         then(onFulfilled?: any, onRejected?: any): PromisePolyfill {
+            this.handled = true;
             return new PromisePolyfill((resolve, reject) => {
                 const job = () => {
                     const callback = this.state === 1 ? onFulfilled : onRejected;
