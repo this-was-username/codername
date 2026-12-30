@@ -28,5 +28,20 @@ or do you already have favourite editor?
 npm create codername@latest
 ```
 
+### Build configuration
+Create `codername.config.mts` in your project root to configure builds:
+
+```ts
+import type { CodernameConfig } from "codername/config";
+
+export default {
+    minify: true,
+    tracing: true,
+    async: true,
+} satisfies CodernameConfig;
+```
+
+All options are optional and default to `true`. Set `minify`, `tracing`, or `async` to `false` to disable minification, traceback instrumentation, or the async Promise polyfill.
+
 ## Credit
 Made by [this_was_username](https://youtube.com/@this_was_username) and contributers.

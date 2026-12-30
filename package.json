@@ -51,6 +51,11 @@
       "types": "./lib/build.d.ts",
       "import": "./lib/build.js"
     },
+    "./config": {
+      "types": "./lib/config.d.ts",
+      "import": "./lib/config.js",
+      "default": "./lib/config.js"
+    },
     "./callbacks": {
       "types": "./lib/callbacks.d.ts",
       "import": "./lib/callbacks.js"
@@ -93,6 +98,9 @@
       ],
       "build": [
         "lib/build.d.ts"
+      ],
+      "config": [
+        "lib/config.d.ts"
       ],
       "logging": [
         "lib/logging.d.ts"

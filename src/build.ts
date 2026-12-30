@@ -1,6 +1,7 @@
 import { codeBlock } from "./codeHiddenCodes.js";
 import pkg from '../package.json' with { type: 'json' }
 import type * as Esbuild from "esbuild";
+import { defaultConfig, resolveConfig, type CodernameConfig } from "./config.js";
 import { asyncPolyfill } from "./async/plugin.js";
 import { tracePlugin } from "./errors/plugin.js";
 
@@ -102,10 +103,70 @@ const virtualFsPlugin = (vfs: VirtualFileSystem, projectRoot: string, entryPoint
         build.onLoad({ filter: /.*/, namespace: "virtual" }, async (args) => {
             const contents = await vfs(args.path);
             if (contents === undefined) return { errors: [{ text: `File not found: ${args.path}` }] };
-            return { contents, loader: args.path.endsWith(".ts") ? "ts" : "js" };
+            return { contents, loader: args.path.endsWith(".ts") || args.path.endsWith(".mts") ? "ts" : "js" };
         });
     },
 });
+
+async function loadConfig(
+    esbuild: typeof Esbuild,
+    dir: string,
+    fs: typeof import("node:fs/promises") | undefined,
+    vfs?: VirtualFileSystem,
+): Promise<Required<CodernameConfig>> {
+    const configPath = dir.replace(/[\\/]+$/, "") + "/codername.config.mts";
+    let contents: string | undefined;
+
+    if (vfs) {
+        contents = await vfs(configPath);
+    } else {
+        if (!fs) throw new Error("File system is required to load codername.config.mts");
+        try {
+            contents = await fs.readFile(configPath, "utf8");
+        } catch (error) {
+            if (
+                typeof error === "object" &&
+                error !== null &&
+                "code" in error &&
+                error.code === "ENOENT"
+            ) {
+                return defaultConfig;
+            }
+            throw error;
+        }
+    }
+
+    if (contents === undefined) return defaultConfig;
+
+    const options: Esbuild.BuildOptions = {
+        bundle: true,
+        format: "esm",
+        platform: vfs ? "neutral" : "node",
+        write: false,
+        ...(vfs
+            ? {
+                  entryPoints: [configPath],
+                  plugins: [virtualFsPlugin(vfs, dir, configPath)],
+              }
+            : {
+                  stdin: {
+                      contents,
+                      resolveDir: dir,
+                      sourcefile: configPath,
+                      loader: "ts",
+                  },
+              }),
+    };
+    const result = await esbuild.build(options);
+    const output = result.outputFiles?.[0];
+    if (!output) throw new Error("Failed to compile codername.config.mts");
+    const code = output.text;
+    const moduleUrl = isNode
+        ? `data:text/javascript;base64,${(await import("node:buffer")).Buffer.from(code).toString("base64")}`
+        : `data:text/javascript;charset=utf-8,${encodeURIComponent(code)}`;
+    const configModule = await import(moduleUrl);
+    return resolveConfig(configModule.default);
+}
 
 export async function build(dir: string, hideCode: true, vfs?: VirtualFileSystem): Promise<HiddenCode>;
 export async function build(dir: string, hideCode: false, vfs?: VirtualFileSystem): Promise<string>;
@@ -115,7 +176,7 @@ export async function build(dir: string, hideCode: boolean, vfs?: VirtualFileSys
     const esbuild = await getEsbuild();
     const indexTs = dir.replace(/[\\/]+$/, "") + "/src/index.ts";
 
-    let fs: typeof import("node:fs/promises");
+    let fs: typeof import("node:fs/promises") | undefined;
     if (!vfs) {
         if (!isNode) throw new Error("virtualFileSystem is required on browser environment");
         fs = await import("node:fs/promises");
@@ -126,6 +187,13 @@ export async function build(dir: string, hideCode: boolean, vfs?: VirtualFileSys
         }
     }
 
+    const config = await loadConfig(esbuild, dir, fs, vfs);
+    const readSource: VirtualFileSystem = (path) => {
+        if (vfs) return vfs(path);
+        if (!fs) throw new Error("File system is required to read project files");
+        return fs.readFile(path, "utf8");
+    };
+
     const banner = `/*!
   ${pkg.name} v${pkg.version} | ${pkg.license}
   The framework for bloxd coders.
@@ -134,21 +202,25 @@ export async function build(dir: string, hideCode: boolean, vfs?: VirtualFileSys
 
     const result = await esbuild.build({
         entryPoints: [indexTs],
-        minify: true,
+        minify: config.minify,
         format: 'iife',
         bundle: true,
         platform: "neutral",
         banner: hideCode ? undefined : { js: banner },
         write: false,
         plugins: [
+            ...(config.tracing
+                ? [
+                      tracePlugin(
+                          readSource,
+                          traceRuntimePath,
+                          vfs ? "virtual" : "file",
+                          dir,
+                      ),
+                  ]
+                : []),
             ...(vfs ? [virtualFsPlugin(vfs, dir, indexTs)] : []),
-            tracePlugin(
-                (path) => vfs ? vfs(path) : fs.readFile(path, "utf8"),
-                traceRuntimePath,
-                vfs ? "virtual" : "file",
-                dir,
-            ),
-            asyncPolyfill(),
+            ...(config.async ? [asyncPolyfill()] : []),
         ],
         target: "es2016",
     });
