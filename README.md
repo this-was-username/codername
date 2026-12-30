@@ -9,19 +9,84 @@ e.g.
 - State management (in development)
 Those are built-in in the framework.
 
+### Comparation
+With codername:
+```ts
+import { sleep } from "codername/async/time/sleep";
+import { api } from "codername/api";
+
+onPlayerClick = async (id) => {
+    for (let i = 3; i > 0; i--) {
+        if (!api.checkValid(id)) break;
+        api.setClientOption(id, "middleTextUpper", `${i}`);
+        await sleep(1000);
+    }
+    api.setClientOptionToDefault(id, "middleTextUpper");
+    api.setClientOption(id, "middleTextUpper", "GO!");
+}
+```
+Vanilla:
+```ts
+const animations = {};
+const doneAnimationSteps = {};
+
+onPlayerClick = (id) => {
+    animations[id] = api.now();
+    doneAnimationSteps[id] = null;
+}
+
+tick = () => {
+    for (const id of Object.keys(animations)) {
+        if (!api.checkValid(id)) {
+            delete animations[id];
+            continue;
+        }
+        const elapsed = api.now() - animations[id];
+
+        let step;
+        let text;
+
+        if (elapsed < 1000) {
+            step = 3;
+            text = "3";
+        } else if (elapsed < 2000) {
+            step = 2;
+            text = "2";
+        } else if (elapsed < 3000) {
+            step = 1;
+            text = "1";
+        } else if (elapsed < 4000) {
+            step = 0;
+            text = "GO!";
+        } else {
+            api.setClientOptionToDefault(id, "middleTextUpper");
+            delete animations[id];
+            delete doneAnimationSteps[id];
+            continue;
+        }
+
+        if (doneAnimationSteps[id] !== step) {
+            api.setClientOption(id, "middleTextUpper", text);
+            doneAnimationSteps[id] = step;
+        }
+    }
+}
+```
+
 ### Pros
 - Code splitting/Moduling - Are you writing everything in same file? Cooked.
 - Minifying/Obfuscation - Fix length issue within 5 seconds.
 - Type defenition
+- Async support
 <!-- - State managing framework - Stop managing state with functions and variables manually. -->
 
 ### Cons
 - Can take long time for small projects
 
 ## How to use
-Try in [Codername Editor](https://codername.pages.dev/)!
+Try in [Codername Editor](https://codername.pages.dev/) in your browser!
 
-or do you already have favourite editor?
+or use on your favourite editor?
 1. Install nodejs
 2. Run:
 ```shell
@@ -44,4 +109,4 @@ export default {
 All options are optional and default to `true`. Set `minify`, `tracing`, or `async` to `false` to disable minification, traceback instrumentation, or the async Promise polyfill.
 
 ## Credit
-Made by [this_was_username](https://youtube.com/@this_was_username) and contributers.
+Made by [this_was_username](https://youtube.com/@this_was_username), imuimu and contributers.
