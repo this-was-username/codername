@@ -66,6 +66,10 @@
       "types": "./lib/utils/command.d.ts",
       "import": "./lib/utils/command.js"
     },
+    "./utils": {
+      "types": "./lib/utils/index.d.ts",
+      "import": "./lib/utils/index.js"
+    },
     "./shapes": {
       "types": "./lib/shapes/index.d.ts",
       "import": "./lib/shapes/index.js"
