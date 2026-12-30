@@ -9,7 +9,7 @@ e.g.
 - State management (in development)
 Those are built-in in the framework.
 
-### Comparation
+### Comparison
 With codername:
 ```ts
 import { sleep } from "codername/async/time/sleep";
