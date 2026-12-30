@@ -1,4 +1,3 @@
-import "codername/callbacks";
 import { api } from "codername/api";
 
 import { sleep } from "codername/utils";

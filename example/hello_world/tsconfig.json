@@ -3,7 +3,9 @@
         "target": "esnext",
         "module": "es2022",
         "moduleResolution": "bundler",
-        "types": [],
+        "types": [
+            "codername"
+        ],
         "outDir": "lib",
         "rootDir": "src",
         "sourceMap": true,
@@ -20,7 +22,7 @@
     },
     "skipLibCheck": true,
     "include": [
-        "src/**/*.ts"
+        "src/**/*.ts",
     ],
     "exclude": [
         "node_modules"

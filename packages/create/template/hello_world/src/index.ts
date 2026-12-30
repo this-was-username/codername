@@ -1,4 +1,4 @@
-import "codername/callbacks";
+import type { } from "codername/callbacks";
 import { api } from "codername/api";
 import { install } from "codername/modularizing";
 

@@ -15,7 +15,7 @@
   },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "build": "pnpm exec node document-converter/convert-api-reference.mjs && pnpm exec node document-converter/convert-callbacks.mjs && echo export\\ const\\ api=globalThis.api > lib/api.js && touch lib/callbacks.js && tsc",
+    "build": "rm -r lib/* && pnpm exec node document-converter/convert-api-reference.mjs && pnpm exec node document-converter/convert-callbacks.mjs && echo export\\ const\\ api=globalThis.api > lib/api.js && tsc",
     "watch": "tsc --watch",
     "prepublishOnly": "pnpm run build"
   },
@@ -57,8 +57,7 @@
       "default": "./lib/config.js"
     },
     "./callbacks": {
-      "types": "./lib/callbacks.d.ts",
-      "import": "./lib/callbacks.js"
+      "types": "./lib/callbacks.d.ts"
     },
     "./utils/concatCallbacks": {
       "types": "./lib/utils/concatCallbacks.d.ts",
