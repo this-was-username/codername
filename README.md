@@ -15,14 +15,16 @@ With codername:
 import { sleep } from "codername/async/time/sleep";
 import { api } from "codername/api";
 
-onPlayerClick = async (id) => {
+globalThis.onPlayerClick = async (id) => {
     for (let i = 3; i > 0; i--) {
-        if (!api.checkValid(id)) break;
         api.setClientOption(id, "middleTextUpper", `${i}`);
         await sleep(1000);
+        if (!api.checkValid(id)) return;
     }
-    api.setClientOptionToDefault(id, "middleTextUpper");
     api.setClientOption(id, "middleTextUpper", "GO!");
+    await sleep(1000);
+    if (!api.checkValid(id)) return;
+    api.setClientOptionToDefault(id, "middleTextUpper");
 }
 ```
 Vanilla:
