@@ -1,10 +1,13 @@
+import "codername/callbacks";
+import { api } from "codername/api";
+
+import { sleep } from "codername/utils";
+import { debug } from "codername/logging";
+import { install } from "codername/modularizing";
+
 import { logHello } from "./logHello.js";
 import * as chat from "./chat.js";
-import { api } from "codername/api";
-import { debug } from "codername/logging";
-import "codername/callbacks";
-import { install } from "codername/modularizing";
-import { sleep } from "codername/async/time/sleep";
+
 
 logHello();
 api.setClientOption(api.getPlayerIds()[0], "middleTextUpper", "middleTextUpper")
