@@ -1,5 +1,14 @@
 # Codername - The framework for bloxd.io coding
 The #1 framework for bloxd code
+## How to use
+Try in [Codername Editor](https://codername.pages.dev/) in your browser!
+
+or use on your favourite editor?
+1. Install nodejs
+2. Run:
+```shell
+npm create codername@latest
+```
 ## Why?
 Writing the huge bloxd code directly will makes your headake. Why? Because there are lot of things to do.
 e.g.
@@ -84,16 +93,6 @@ tick = () => {
 
 ### Cons
 - Can take long time for small projects
-
-## How to use
-Try in [Codername Editor](https://codername.pages.dev/) in your browser!
-
-or use on your favourite editor?
-1. Install nodejs
-2. Run:
-```shell
-npm create codername@latest
-```
 
 ### Build configuration
 Create `codername.config.mts` in your project root to configure builds:
