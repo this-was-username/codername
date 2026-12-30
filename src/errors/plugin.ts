@@ -163,7 +163,7 @@ const instrument = (file: string, projectRoot: string) => (): PluginObject => ({
             exit(fn: NodePath<t.Function>) {
                 const { node } = fn;
 
-                if (!node.loc || node.async || node.generator) {
+                if (!node.loc || node.generator) {
                     return;
                 }
 

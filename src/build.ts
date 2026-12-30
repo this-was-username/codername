@@ -142,13 +142,13 @@ export async function build(dir: string, hideCode: boolean, vfs?: VirtualFileSys
         write: false,
         plugins: [
             ...(vfs ? [virtualFsPlugin(vfs, dir, indexTs)] : []),
-            asyncPolyfill(),
             tracePlugin(
                 (path) => vfs ? vfs(path) : fs.readFile(path, "utf8"),
                 traceRuntimePath,
                 vfs ? "virtual" : "file",
                 dir,
             ),
+            asyncPolyfill(),
         ],
         target: "es2016",
     });
